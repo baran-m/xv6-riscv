@@ -4,6 +4,7 @@
 #include "riscv.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "pinfo.h"
 #include "defs.h"
 
 struct cpu cpus[NCPU];
@@ -700,4 +701,50 @@ procdump(void)
     printk("%d %s %s", p->pid, state, p->name);
     printk("\n");
   }
+}
+
+// Copy information about active processes into the user buffer at buf_addr,
+// up to max entries. Returns the number of processes copied, or -1 on error.
+int
+getprocs(uint64 buf_addr, int max)
+{
+  struct proc *p;
+  struct proc *curproc = myproc();
+  struct pinfo info;
+  int count = 0;
+
+  for (p = proc; p < &proc[NPROC] && count < max; p++) {
+    acquire(&wait_lock);
+    acquire(&p->lock);
+
+    if (p->state == UNUSED) {
+      release(&p->lock);
+      release(&wait_lock);
+      continue;
+    }
+
+    // Zero out all fields (including MLFQ and CFS fields not yet added)
+    memset(&info, 0, sizeof(info));
+
+    // Populate the 5 base process fields
+    info.pid = p->pid;
+    info.ppid = p->parent ? p->parent->pid : 0;
+    info.state = p->state;
+    info.sz = p->sz;
+    safestrcpy(info.name, p->name, sizeof(info.name));
+
+    release(&p->lock);
+    release(&wait_lock);
+
+    // Copy the pinfo struct to user space (using this fork's 5-arg copyout)
+    if (copyout(curproc->pagetable, curproc->sz,
+                buf_addr + count * sizeof(info),
+                (char *)&info, sizeof(info)) < 0) {
+      return -1;
+    }
+
+    count++;
+  }
+
+  return count;
 }

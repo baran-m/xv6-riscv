@@ -5,7 +5,9 @@
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "pinfo.h"
 #include "vm.h"
+
 
 uint64
 sys_exit(void)
@@ -109,4 +111,20 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+
+uint64
+sys_getprocs(void)
+{
+  uint64 buf_addr;    // User buffer address
+  int max;            // Maximum number of entries
+
+  argaddr(0, &buf_addr);
+  argint(1, &max);
+
+  if (max <= 0 || buf_addr == 0)
+    return -1;
+
+  // Call the actual getprocs implementation in kernel/proc.c
+  return getprocs(buf_addr, max);
 }
