@@ -105,6 +105,7 @@ int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
 int             getprocs(uint64, int);
 int             setburst(int, int, int);   //new
+int             setnice(int, int);   // new
 void            mlfq_aging(void);   //new
 void            sched_tick(void);   //new
 

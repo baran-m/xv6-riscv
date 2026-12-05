@@ -1,6 +1,9 @@
 #define NQUEUE 3
 #define RR_QUANTUM 5
 #define AGING_THRESHOLD 800
+#define CFS_PERIOD   12      // Scheduling period (L) in ticks
+#define CFS_MIN_GRAN 2       // Minimum time slice in ticks
+#define CFS_SCALE    1000    // Fixed-point scale factor to avoid integer truncation
 
 // Saved registers for kernel context switches.
 struct context {
@@ -113,4 +116,10 @@ struct proc {
   int confidence;
   int quantum_ticks;
   uint64 queue_enter;
+  // CFS fields
+  int nice;             // -20 to 19 (default 0)
+  int weight;           // weight for nice (nice=0 -> 1024)
+  uint64 vruntime;      // virtual runtime (scaled by CFS_SCALE)
+  int cfs_ticks;        // ticks run in current slice
+  int cfs_slice;        // computed time slice length
 };
