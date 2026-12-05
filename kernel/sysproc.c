@@ -128,3 +128,15 @@ sys_getprocs(void)
   // Call the actual getprocs implementation in kernel/proc.c
   return getprocs(buf_addr, max);
 }
+
+
+// new
+uint64
+sys_setburst(void)
+{
+  int pid, bt, conf;
+  argint(0, &pid);
+  argint(1, &bt);
+  argint(2, &conf);
+  return setburst(pid, bt, conf);
+}

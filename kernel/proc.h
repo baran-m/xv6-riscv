@@ -1,3 +1,7 @@
+#define NQUEUE 3
+#define RR_QUANTUM 5
+#define AGING_THRESHOLD 800
+
 // Saved registers for kernel context switches.
 struct context {
   uint64 ra;
@@ -101,4 +105,12 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+
+  // MLFQ fields
+  int queue_level;
+  int wait_ticks;
+  int burst_time;
+  int confidence;
+  int quantum_ticks;
+  uint64 queue_enter;
 };

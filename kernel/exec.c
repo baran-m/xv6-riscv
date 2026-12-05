@@ -129,6 +129,18 @@ kexec(char *path, char **argv)
       last = s + 1;
   safestrcpy(p->name, last, sizeof(p->name));
 
+#if defined(MLFQ)
+  if(strncmp(p->name, "sh", 3) == 0){
+    acquire(&p->lock);
+    p->queue_level = 0;
+    p->wait_ticks = 0;
+    p->quantum_ticks = 0;
+    release(&p->lock);
+  }
+#endif
+
+
+
   // Commit to the user image.
   oldpagetable = p->pagetable;
   p->pagetable = pagetable;
